@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import {
   BACKGROUND_COLOR_ANIMATION_DELAY_MILLISECONDS,
   DEFERRED_TYPOGRAPHY_DELAY_MILLISECONDS,
@@ -11,6 +11,7 @@ import {
   waitForBrowserIdleCallback,
   waitForPostLoadBoundary,
 } from "@/e2e/helpers/postLoadExperience"
+import test from "./fixtures"
 
 test("loads Typewriter, Rive, and ambient layers in order", async ({
   page,

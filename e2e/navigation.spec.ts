@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import test from "./fixtures"
 
 test("keeps the closed drawer off the pointer path and the open drawer interactive", async ({
   page,

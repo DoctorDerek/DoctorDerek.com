@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { DEFERRED_TYPOGRAPHY_DELAY_MILLISECONDS } from "@/constants/STARTUP_TIMING"
 import {
   RESTORA_DISPLAY_CSS_VARIABLE,
@@ -12,6 +12,7 @@ import {
   installPostLoadExperienceController,
   waitForPostLoadBoundary,
 } from "@/e2e/helpers/postLoadExperience"
+import test from "./fixtures"
 
 const collectFontAssetUrls = (page: Page) => {
   const fontAssetUrls: string[] = []

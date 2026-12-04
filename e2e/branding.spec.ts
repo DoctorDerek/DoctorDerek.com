@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
 import { installPostLoadExperienceController } from "@/e2e/helpers/postLoadExperience"
+import test from "./fixtures"
 
 test("publishes the professional icon and dark application manifest", async ({
   page,

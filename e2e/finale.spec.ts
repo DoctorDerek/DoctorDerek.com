@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
+import test from "./fixtures"
 
 async function openContact(page: Page) {
   await page.goto("/")

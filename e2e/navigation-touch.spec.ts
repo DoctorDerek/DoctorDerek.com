@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test"
+import { expect, type Locator } from "@playwright/test"
+import test from "./fixtures"
 
 async function swipeVertically(locator: Locator, deltaY: number) {
   const { centerX, centerY } = await locator.evaluate((target: HTMLElement) => {
@@ -61,9 +62,6 @@ test("touch users can dismiss and navigate the open overlay", async ({
   page,
 }) => {
   await page.goto("/")
-  await page.addStyleTag({
-    content: "vercel-live-feedback { pointer-events: none !important; }",
-  })
 
   const navigationButton = page.getByRole("button", {
     name: "Open navigation",
@@ -103,7 +101,7 @@ test("touch users can dismiss and navigate the open overlay", async ({
   await expect(navigation).not.toHaveAttribute("inert")
   const aboutLink = navigation.getByRole("link", { name: "About" })
   await expect(aboutLink).toBeVisible()
-  await aboutLink.click()
+  await aboutLink.tap()
 
   await expect(page).toHaveURL(/#about$/)
   await expect(navigation).toHaveAttribute("inert")

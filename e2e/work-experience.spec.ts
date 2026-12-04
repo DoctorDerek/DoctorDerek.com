@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { CAREER_RAIL_PATHS } from "@/constants/CAREER_TIMELINE"
 import { CODE_MARKER_ACTIVATION_ROTATION_DEGREES } from "@/constants/INTERACTIONS"
+import test from "./fixtures"
 
 const CAREER_ERA_COUNT = 4
 

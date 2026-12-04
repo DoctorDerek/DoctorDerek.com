@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import { PORTRAIT_CONTROL_ACCESSIBLE_NAMES } from "@/constants/INTERACTIONS"
+import test from "./fixtures"
 
 const openSection = async (page: Page, anchor: "about") => {
   await page.goto(`/#${anchor}`)

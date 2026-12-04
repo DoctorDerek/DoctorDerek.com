@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 import {
   LOGO_CONTROL_ACCESSIBLE_NAMES,
   PORTRAIT_CONTROL_ACCESSIBLE_NAMES,
 } from "@/constants/INTERACTIONS"
+import test from "./fixtures"
 
 const VERCEL_TOOLBAR_STORAGE_ERROR =
   "TypeError: undefined is not an object (evaluating 'navigator.storage.persisted')"

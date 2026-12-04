@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import test from "./fixtures"
 
 test("animates the shared 3D entrance when motion is unrestricted", async ({
   page,

@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test"
+import { expect } from "@playwright/test"
+import test from "./fixtures"
 
 test("honors the system reduced-motion preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })

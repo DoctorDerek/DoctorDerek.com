@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
+import test from "./fixtures"
 
 async function openSettings(page: Page) {
   await expect(page.locator("body")).toHaveClass(/fp-viewing-home/)

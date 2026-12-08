@@ -17,7 +17,7 @@ const MAPACHITO_VIVID_CONFETTI_COLORS = [
   "#008f39",
 ]
 
-function ConfettiShower() {
+function ConfettiShower({ leaving }: { leaving: boolean }) {
   const [complete, setComplete] = useState(false)
   const { height, width } = useViewportSize()
 
@@ -26,6 +26,8 @@ function ConfettiShower() {
   return (
     <ReactConfetti
       aria-hidden="true"
+      data-leaving={leaving}
+      style={{ animationDuration: `${CONTACT_COMPLETION.fadeMs}ms` }}
       className="end-of-site-confetti pointer-events-none fixed! z-20"
       colors={MAPACHITO_VIVID_CONFETTI_COLORS}
       height={height}
@@ -64,7 +66,9 @@ export default function EndOfSiteCelebration({
         </>,
         anchor,
       )}
-      {notice && !shouldReduceMotion && <ConfettiShower key={notice.id} />}
+      {notice && !shouldReduceMotion && (
+        <ConfettiShower key={notice.id} leaving={!notice.visible} />
+      )}
     </>
   )
 }

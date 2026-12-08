@@ -1,5 +1,11 @@
-import { useEffect } from "react"
+import { useEffect, type CSSProperties } from "react"
 import { resolveValue, toast, type Toast } from "react-hot-toast/headless"
+import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
+
+const timing = {
+  "--reading-time": `${CONTACT_COMPLETION.durationMs}ms`,
+  "--fade-time": `${CONTACT_COMPLETION.fadeMs}ms`,
+} as CSSProperties
 
 export default function ContactToast({
   notice,
@@ -24,12 +30,15 @@ export default function ContactToast({
     <button
       type="button"
       aria-label="Dismiss celebration"
-      className="bg-site-surface-strong border-site-border text-site-foreground pointer-events-auto max-w-full cursor-pointer touch-manipulation rounded-xl border px-4 py-3 text-center font-sans text-base leading-snug whitespace-pre-line shadow-lg disabled:pointer-events-none disabled:opacity-0"
+      className="contact-toast text-site-foreground pointer-events-auto relative max-w-full origin-bottom cursor-pointer touch-manipulation rounded-xl text-center font-sans! text-base leading-snug disabled:pointer-events-none motion-reduce:disabled:opacity-0"
+      style={timing}
       disabled={!visible}
       onClick={() => dismiss(id)}
     >
-      {resolveValue(notice.message, notice)}
-      <span aria-hidden="true"> 🥳</span>
+      <span className="contact-invitation bg-site-surface-strong border-site-border relative isolate block overflow-hidden rounded-xl border px-4 pt-3.5 pb-4 whitespace-pre-line shadow-lg max-[380px]:px-2.5">
+        {resolveValue(notice.message, notice)}
+        <span aria-hidden="true"> 🥳</span>
+      </span>
     </button>
   )
 }

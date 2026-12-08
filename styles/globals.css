@@ -298,3 +298,102 @@ body {
     margin-top: 0;
   }
 }
+
+.contact-invitation::before,
+.contact-invitation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    #fa5373,
+    #fd962e 16%,
+    #ffda45 30%,
+    #34d493 46%,
+    #1accd9 60%,
+    #6574ff 76%,
+    #bd5df8 90%,
+    #ff5e9c
+  );
+}
+
+.contact-invitation::before {
+  opacity: 0;
+}
+
+.contact-invitation::after {
+  top: auto;
+  height: 4px;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-invitation {
+    animation: invitation-arrive 320ms ease-out both;
+  }
+
+  .contact-invitation::after {
+    animation: reading-time var(--reading-time) linear forwards;
+  }
+
+  .contact-toast:disabled {
+    animation: invitation-leave var(--fade-time) ease-in both;
+  }
+
+  .contact-toast:disabled .contact-invitation::before {
+    animation: rainbow-sweep var(--fade-time) ease-out both;
+  }
+
+  .contact-toast:disabled .contact-invitation::after {
+    animation: celebration-fade var(--fade-time) ease-out both;
+  }
+
+  .end-of-site-confetti[data-leaving="true"] {
+    animation-name: celebration-fade;
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes invitation-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes reading-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rainbow-sweep {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  42%,
+  to {
+    opacity: 0.32;
+    transform: translateY(0);
+  }
+}
+
+@keyframes invitation-leave {
+  0%,
+  28% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes celebration-fade {
+  to {
+    opacity: 0;
+  }
+}

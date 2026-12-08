@@ -7,6 +7,7 @@ import FlipPreview from "@/components/ui/FlipPreview"
 import GlobalEmailCTA from "@/components/ui/GlobalEmailCTA"
 import SectionHeading from "@/components/ui/SectionHeading"
 import SpringRotation from "@/components/ui/SpringRotation"
+import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 import {
   FLIP_ACTIVATION_ROTATION_DEGREES,
   PORTRAIT_CONTROL_ACCESSIBLE_NAMES,
@@ -128,9 +129,15 @@ export default function ContactSection() {
                 </p>
               ))}
             </div>
-            <GlobalEmailCTA className="ease-spring-bouncy inline-block w-full shrink-0 rounded-tr-3xl bg-[#F38B57] px-4 py-3 text-center text-xl font-bold text-white shadow-xl transition-all duration-300 [--site-focus:var(--site-focus-contrast)] hover:scale-[1.02] hover:bg-[#ff9c6a] active:scale-95 xl:w-max xl:self-start xl:px-12 xl:py-6 xl:text-2xl">
-              {CONTACT_CTA}
-            </GlobalEmailCTA>
+            <div className="relative flex shrink-0 justify-start">
+              <div
+                id={CONTACT_COMPLETION.toasterId}
+                className="pointer-events-none absolute inset-x-0 bottom-full z-10 mb-3 flex justify-center"
+              />
+              <GlobalEmailCTA className="ease-spring-bouncy inline-block w-full rounded-tr-3xl bg-[#F38B57] px-4 py-3 text-center text-xl font-bold text-white shadow-xl transition-all duration-300 [--site-focus:var(--site-focus-contrast)] hover:scale-[1.02] hover:bg-[#ff9c6a] active:scale-95 xl:w-max xl:px-12 xl:py-6 xl:text-2xl">
+                {CONTACT_CTA}
+              </GlobalEmailCTA>
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import Module from "node:module"
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import ClientShell from "@/components/ClientShell"
@@ -12,7 +12,6 @@ import type {
 const fixture = vi.hoisted(() => ({
   props: null as MapacheFullPageProps | null,
   api: null as FullPageApi | null,
-  toast: vi.fn(),
 }))
 
 vi.mock("@fullpage/react-fullpage", () => {
@@ -72,19 +71,21 @@ vi.mock("@/components/MotionAwareAmbience", () => ({
 
 vi.mock("@/components/EndOfSiteCelebration", () => ({
   default: ({
-    isConfettiActive,
-    onConfettiComplete,
+    notice,
+    shouldReduceMotion,
   }: {
-    isConfettiActive: boolean
-    onConfettiComplete: () => void
+    notice?: { visible: boolean }
+    shouldReduceMotion: boolean
   }) => (
-    <button disabled={!isConfettiActive} onClick={onConfettiComplete}>
-      Complete celebration
-    </button>
+    <output>
+      {notice?.visible
+        ? shouldReduceMotion
+          ? "Message"
+          : "Celebration"
+        : "Ready"}
+    </output>
   ),
 }))
-
-vi.mock("react-hot-toast", () => ({ toast: fixture.toast }))
 
 function createSection(anchor: string, index: number): FullPageSection {
   return {
@@ -192,20 +193,14 @@ describe("client shell navigation integration", () => {
     )
     expect(fixture.props?.cinematicOptions?.effect).toBe("fade")
     act(() => fixture.props!.afterLoad!(home, contact, "down"))
-    const complete = await screen.findByRole("button", {
-      name: "Complete celebration",
-    })
+    const status = await screen.findByText("Ready")
     fireEvent.wheel(screen.getByText("Contact content"), { deltaY: 120 })
-    await waitFor(() => expect(complete).toBeEnabled())
-    fireEvent.click(complete)
-    expect(complete).toBeDisabled()
-    fireEvent.wheel(screen.getByText("Contact content"), { deltaY: 120 })
-    await waitFor(() => expect(complete).toBeEnabled())
+    expect(status).toHaveTextContent("Celebration")
     act(() => fixture.props!.onLeave!(contact, home, "up"))
-    expect(complete).toBeDisabled()
+    expect(status).toHaveTextContent("Ready")
     act(() => fixture.props!.afterLoad!(contact, home, "up"))
     fireEvent.wheel(window, { deltaY: 120 })
-    expect(complete).toBeDisabled()
+    expect(status).toHaveTextContent("Ready")
   })
 
   it("preserves reduced-motion navigation and contact feedback without confetti", async () => {
@@ -226,12 +221,9 @@ describe("client shell navigation integration", () => {
     act(() => fixture.props!.onLeave!(home, contact, "down"))
     expect(fixture.props?.cinematicOptions?.effect).toBe("zoom")
     act(() => fixture.props!.afterLoad!(home, contact, "down"))
-    const complete = await screen.findByRole("button", {
-      name: "Complete celebration",
-    })
+    const status = await screen.findByText("Ready")
     fireEvent.wheel(window, { deltaY: 120 })
-    await waitFor(() => expect(fixture.toast).toHaveBeenCalled())
-    expect(complete).toBeDisabled()
+    expect(status).toHaveTextContent("Message")
   })
 
   it("initializes only the approved fullPage extension boundary", () => {

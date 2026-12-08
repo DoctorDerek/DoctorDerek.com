@@ -29,6 +29,9 @@ async function reachContactScrollEnd(page: Page) {
 const completionStatus = (page: Page) =>
   page.getByRole("status").filter({ hasText: CONTACT_COMPLETION.toastMessage })
 
+const dismissal = (page: Page) =>
+  page.getByRole("button", { name: "Dismiss celebration" })
+
 test("rewards a deliberate attempt past Contact and cancels confetti on departure", async ({
   page,
 }) => {
@@ -54,6 +57,8 @@ test("rewards a deliberate attempt past Contact and cancels confetti on departur
     window.location.hash = "#blog"
   })
   await expect(page).toHaveURL(/#blog$/)
+  await expect(completionStatus(page)).toHaveCount(0)
+  await expect(dismissal(page)).toHaveCount(0)
   await expect(page.locator(".end-of-site-confetti")).toHaveCount(0)
 })
 
@@ -71,4 +76,55 @@ test("announces the Contact boundary without confetti for reduced motion", async
     CONTACT_COMPLETION.toastMessage,
   )
   await expect(page.locator(".end-of-site-confetti")).toHaveCount(0)
+  await expect(dismissal(page).locator(".party-popper")).toHaveCount(2)
+  expect(
+    await dismissal(page).evaluate(
+      (button) => button.getAnimations({ subtree: true }).length,
+    ),
+  ).toBe(0)
+  await page.keyboard.press("Escape")
+  await expect(dismissal(page)).toHaveCount(0)
+  await page.keyboard.press("PageDown")
+  await expect(completionStatus(page)).toHaveCount(0)
+})
+
+test("keeps both poppers visible and the email link clickable after the burst", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await openContact(page)
+  await reachContactScrollEnd(page)
+  const email = page.getByRole("link", { name: "Email Me" })
+  await email.focus()
+  await page.keyboard.press("ArrowDown")
+  const button = dismissal(page)
+  await expect(button).toBeVisible()
+  await expect(email).toBeFocused()
+  const burstCount = await button.evaluate(async (element) => {
+    const bursts = element
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          animation.animationName === "popper-scatter",
+      )
+    await Promise.all(bursts.map((animation) => animation.finished))
+    return bursts.length
+  })
+  expect(burstCount).toBeGreaterThan(0)
+  const poppers = button.locator(".party-popper")
+  await expect(poppers).toHaveCount(2)
+  await expect(poppers.first()).toBeVisible()
+  await expect(poppers.last()).toBeVisible()
+  await expect(button).toBeInViewport({ ratio: 1 })
+  await email.click({ trial: true })
+  await button.click()
+  await expect(button).toHaveCount(0)
+  await expect(page.locator(".end-of-site-confetti")).toHaveCount(0)
+
+  await page.keyboard.press("PageDown")
+  await expect(button).toBeVisible()
+  await button.press("Enter")
+  await expect(button).toHaveCount(0)
 })

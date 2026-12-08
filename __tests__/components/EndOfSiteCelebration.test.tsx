@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import type { CSSProperties } from "react"
 import { renderToString } from "react-dom/server"
-import type { Toast } from "react-hot-toast/headless"
+import { toast, useToaster, type Toast } from "react-hot-toast/headless"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import EndOfSiteCelebration from "@/components/EndOfSiteCelebration"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
@@ -50,8 +50,16 @@ const notice: Toast = {
   ariaProps: { role: "status", "aria-live": "polite" },
 }
 
+function CelebrationHarness({ reduced }: { reduced: boolean }) {
+  const { toasts } = useToaster({}, CONTACT_COMPLETION.toasterId)
+  return (
+    <EndOfSiteCelebration notice={toasts.at(0)} shouldReduceMotion={reduced} />
+  )
+}
+
 describe("EndOfSiteCelebration", () => {
   afterEach(() => {
+    toast.removeAll(CONTACT_COMPLETION.toasterId)
     document.getElementById(CONTACT_COMPLETION.toasterId)?.remove()
   })
 
@@ -100,6 +108,55 @@ describe("EndOfSiteCelebration", () => {
     expect(
       screen.getByRole("button", { name: "Dismiss celebration" }),
     ).toBeEnabled()
+  })
+
+  it("keeps the live region quiet until the Contact action is mounted", () => {
+    document.getElementById(CONTACT_COMPLETION.toasterId)?.remove()
+    const { container } = render(
+      <EndOfSiteCelebration notice={notice} shouldReduceMotion={false} />,
+    )
+    expect(container).toBeEmptyDOMElement()
+    expect(captureConfettiProperties).not.toHaveBeenCalled()
+  })
+
+  it("dismisses the notice on click and keeps the exit noninteractive", () => {
+    render(<CelebrationHarness reduced={false} />)
+    act(() => {
+      toast(CONTACT_COMPLETION.toastMessage, {
+        toasterId: CONTACT_COMPLETION.toasterId,
+      })
+    })
+    const button = screen.getByRole("button", { name: "Dismiss celebration" })
+    expect(button.querySelectorAll(".party-popper")).toHaveLength(2)
+    fireEvent.keyDown(window, { key: "Tab" })
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
+    expect(button).toBeDisabled()
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+    expect(captureConfettiProperties).toHaveBeenLastCalledWith(
+      expect.objectContaining({ "data-leaving": true }),
+    )
+  })
+
+  it("honors consumed Escape and closes immediately without motion on a fresh Escape", () => {
+    render(<CelebrationHarness reduced />)
+    act(() => {
+      toast(CONTACT_COMPLETION.toastMessage, {
+        toasterId: CONTACT_COMPLETION.toasterId,
+      })
+    })
+    const consumed = new KeyboardEvent("keydown", {
+      key: "Escape",
+      cancelable: true,
+    })
+    consumed.preventDefault()
+    fireEvent(window, consumed)
+    expect(
+      screen.getByRole("button", { name: "Dismiss celebration" }),
+    ).toBeEnabled()
+    expect(captureConfettiProperties).not.toHaveBeenCalled()
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
   it("resizes the active celebration with the browser viewport", () => {

@@ -1,5 +1,6 @@
 import { useEffect, type CSSProperties } from "react"
 import { resolveValue, toast, type Toast } from "react-hot-toast/headless"
+import ContactMascot from "@/components/ui/ContactMascot"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 
 const timing = {
@@ -35,6 +36,7 @@ export default function ContactToast({
       disabled={!visible}
       onClick={() => dismiss(id)}
     >
+      <ContactMascot />
       <span className="contact-invitation bg-site-surface-strong border-site-border relative isolate block overflow-hidden rounded-xl border px-4 pt-3.5 pb-4 whitespace-pre-line shadow-lg max-[380px]:px-2.5">
         {resolveValue(notice.message, notice)}
         <span aria-hidden="true"> 🥳</span>

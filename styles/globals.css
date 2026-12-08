@@ -460,3 +460,49 @@ body {
     transform: scale(1);
   }
 }
+
+.popper-streamer {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .party-popper {
+    animation: popper-recoil 440ms 40ms ease-out both;
+  }
+
+  .popper-streamer {
+    animation-name: popper-scatter;
+    animation-fill-mode: forwards;
+  }
+}
+
+@keyframes popper-recoil {
+  from {
+    transform: translateY(30px) scale(0);
+  }
+  45% {
+    transform: translate(5px, 6px) rotate(-8deg) scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes popper-scatter {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translate(calc(var(--drift) * 0.75), var(--rise)) rotate(190deg);
+    animation-timing-function: ease-in;
+  }
+  76% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 55px) rotate(510deg);
+  }
+}

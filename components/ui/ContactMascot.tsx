@@ -1,3 +1,5 @@
+import PartyPoppers from "@/components/ui/PartyPoppers"
+
 const sides = [-1, 1] as const
 
 function Sparkle({
@@ -131,6 +133,7 @@ export default function ContactMascot() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
+      <PartyPoppers />
       <svg
         x="-80"
         y="-111"

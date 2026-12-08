@@ -506,3 +506,18 @@ body {
     transform: translate(var(--drift), 55px) rotate(510deg);
   }
 }
+
+.contact-toast::before {
+  content: "";
+  position: absolute;
+  inset: -0.875rem max(-1rem, -4vw) 0;
+  border-radius: 2rem;
+  pointer-events: none;
+  background: light-dark(rgb(255 255 255 / 38%), rgb(23 17 38 / 38%));
+  backdrop-filter: blur(0.625rem);
+  mask-image: radial-gradient(
+    ellipse 73% 76% at 50% 55%,
+    black 58%,
+    transparent 100%
+  );
+}

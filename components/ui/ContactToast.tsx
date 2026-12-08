@@ -31,15 +31,15 @@ export default function ContactToast({
     <button
       type="button"
       aria-label="Dismiss celebration"
-      className="contact-toast text-site-foreground pointer-events-auto relative max-w-full origin-bottom cursor-pointer touch-manipulation rounded-xl text-center font-sans! text-base leading-snug disabled:pointer-events-none motion-reduce:disabled:opacity-0"
+      className="contact-toast text-site-foreground pointer-events-auto relative flex max-h-[calc(100dvh-var(--contact-clearance)-min(5rem,33dvh)-env(safe-area-inset-top))] max-w-full origin-bottom cursor-pointer touch-manipulation flex-col rounded-xl text-center font-sans! text-base leading-snug disabled:pointer-events-none motion-reduce:disabled:opacity-0"
       style={timing}
       disabled={!visible}
       onClick={() => dismiss(id)}
     >
       <ContactMascot />
-      <span className="contact-invitation bg-site-surface-strong border-site-border relative isolate block overflow-hidden rounded-xl border px-4 pt-3.5 pb-4 whitespace-pre-line shadow-lg max-[380px]:px-2.5">
+      <span className="contact-invitation border-site-border relative isolate block w-full shrink-0 overflow-hidden rounded-xl border bg-[light-dark(white,#171126)] px-4 pt-3.5 pb-4 text-balance whitespace-pre-line shadow-lg max-[380px]:px-2.5">
         {resolveValue(notice.message, notice)}
-        <span aria-hidden="true"> 🥳</span>
+        <span aria-hidden="true">&nbsp;🥳</span>
       </span>
     </button>
   )

@@ -128,7 +128,7 @@ export default function ContactMascot() {
       width="320"
       height="122"
       preserveAspectRatio="xMidYMax meet"
-      className="contact-mascot relative z-10 mx-auto -mb-[0.6875rem] block h-auto max-h-[34dvh] w-80 max-w-full overflow-visible"
+      className="contact-mascot relative z-10 mx-auto -mb-[min(0.6875rem,2.8dvh)] block h-auto max-h-[34dvh] min-h-0 w-80 max-w-full overflow-visible"
       stroke="var(--ink)"
       strokeLinecap="round"
       strokeLinejoin="round"

@@ -1,4 +1,5 @@
 import { act, fireEvent, renderHook } from "@testing-library/react"
+import { toast } from "react-hot-toast/headless"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 import useEndOfSiteCelebration from "@/hooks/useEndOfSiteCelebration"
@@ -170,6 +171,29 @@ describe("useEndOfSiteCelebration", () => {
     expect(result.current.notice?.visible).toBe(true)
   })
 
+  it("coalesces a wheel burst before React commits the first notice", () => {
+    vi.useFakeTimers()
+    const { fullPageApiReference, scrollContainer } = createContactBoundary()
+    scrollContainer.scrollTop = 600
+    const { result } = renderHook(() =>
+      useEndOfSiteCelebration(fullPageApiReference, false),
+    )
+
+    act(() => result.current.beginContactVisit())
+    act(() => {
+      for (let index = 0; index < 4; index++)
+        scrollContainer.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: 80, bubbles: true }),
+        )
+    })
+    expect(result.current.notice?.visible).toBe(true)
+    act(() => toast.dismiss(result.current.notice!.id))
+    act(() => {
+      vi.advanceTimersByTime(CONTACT_COMPLETION.fadeMs)
+    })
+    expect(result.current.notice).toBeUndefined()
+  })
+
   it("keeps the full reading window and rearms only after the rainbow exit", () => {
     vi.useFakeTimers()
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
@@ -181,18 +205,24 @@ describe("useEndOfSiteCelebration", () => {
     act(() => result.current.beginContactVisit())
     expect(result.current.shouldRenderCelebrationRuntime).toBe(true)
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    const firstId = result.current.notice?.id
+    const firstStart = result.current.notice?.createdAt
     act(() => {
       vi.advanceTimersByTime(9_999)
     })
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(result.current.notice).toMatchObject({ id: firstId, visible: true })
+    expect(result.current.notice).toMatchObject({
+      createdAt: firstStart,
+      visible: true,
+    })
 
     act(() => {
       vi.advanceTimersByTime(1)
     })
     fireEvent.keyDown(window, { key: "PageDown" })
-    expect(result.current.notice).toMatchObject({ id: firstId, visible: false })
+    expect(result.current.notice).toMatchObject({
+      createdAt: firstStart,
+      visible: false,
+    })
     act(() => {
       vi.advanceTimersByTime(560)
     })
@@ -200,7 +230,7 @@ describe("useEndOfSiteCelebration", () => {
 
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
     expect(result.current.notice?.visible).toBe(true)
-    expect(result.current.notice?.id).not.toBe(firstId)
+    expect(result.current.notice?.createdAt).not.toBe(firstStart)
     act(() => result.current.endContactVisit())
     expect(result.current.notice).toBeUndefined()
   })

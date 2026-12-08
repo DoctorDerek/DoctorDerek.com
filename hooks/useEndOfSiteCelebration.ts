@@ -74,6 +74,7 @@ export default function useEndOfSiteCelebration(
 
       if (shouldReduceMotion) hasAnnouncedReducedMotionThisVisit.current = true
       toast(CONTACT_COMPLETION.toastMessage, {
+        id: CONTACT_COMPLETION.toasterId,
         toasterId: CONTACT_COMPLETION.toasterId,
         duration: CONTACT_COMPLETION.durationMs,
         removeDelay: CONTACT_COMPLETION.fadeMs,

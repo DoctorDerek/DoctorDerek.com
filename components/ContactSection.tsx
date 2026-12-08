@@ -7,6 +7,7 @@ import FlipPreview from "@/components/ui/FlipPreview"
 import GlobalEmailCTA from "@/components/ui/GlobalEmailCTA"
 import SectionHeading from "@/components/ui/SectionHeading"
 import SpringRotation from "@/components/ui/SpringRotation"
+import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 import {
   FLIP_ACTIVATION_ROTATION_DEGREES,
   PORTRAIT_CONTROL_ACCESSIBLE_NAMES,
@@ -23,10 +24,10 @@ export default function ContactSection() {
   const isFlipped = flipCount % 2 === 1
 
   return (
-    <div className="flex h-dvh w-full pt-[max(--spacing(7),env(safe-area-inset-top))] pb-[max(--spacing(6),env(safe-area-inset-bottom))] xl:py-8">
-      <div className="my-auto flex h-full min-h-0 w-full flex-col justify-center gap-4 xl:flex-row xl:items-center xl:gap-0">
+    <div className="flex h-dvh w-full pt-[max(min(1.75rem,6dvh),env(safe-area-inset-top))] pb-(--contact-clearance) [--contact-clearance:max(1.5rem,env(safe-area-inset-bottom))] xl:py-8 [.fp-section:has(.fp-watermark)_&]:[--contact-clearance:max(56px,env(safe-area-inset-bottom))]">
+      <div className="my-auto flex h-full min-h-0 w-full flex-col justify-center gap-[min(1rem,2.5dvh)] xl:flex-row xl:items-center xl:gap-0">
         <div className="mx-auto flex w-[90%] shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 xl:w-[45%] xl:flex-col xl:flex-nowrap xl:items-stretch xl:justify-start xl:gap-0 xl:pl-20">
-          <div className="py-2 xl:mt-16 xl:py-0">
+          <div className="py-[min(0.5rem,1.5dvh)] xl:mt-16 xl:py-0">
             <SectionHeading>
               <h2
                 id="contact-title"
@@ -37,7 +38,7 @@ export default function ContactSection() {
             </SectionHeading>
           </div>
 
-          <div className="ease-spring-bouncy w-1/4 max-w-28 shrink-0 translate-y-12 scale-90 opacity-0 transition-all delay-200 duration-700 xl:h-1/2 xl:w-full xl:max-w-none [.active_&]:translate-y-0 [.active_&]:scale-100 [.active_&]:opacity-100">
+          <div className="ease-spring-bouncy w-1/4 max-w-[min(7rem,24dvh)] shrink-0 translate-y-12 scale-90 opacity-0 transition-all delay-200 duration-700 xl:h-1/2 xl:w-full xl:max-w-none [.active_&]:translate-y-0 [.active_&]:scale-100 [.active_&]:opacity-100">
             <FlipPreview
               accessibleName={PORTRAIT_CONTROL_ACCESSIBLE_NAMES.contact}
               containerClassName="animate-float h-full w-full [animation-delay:1s]"
@@ -95,7 +96,7 @@ export default function ContactSection() {
         </div>
 
         <div className="ease-spring-soft mx-auto flex min-h-0 w-full translate-y-12 flex-col opacity-0 transition-all delay-300 duration-700 xl:max-h-full xl:w-[55%] xl:pl-8 [.active_&]:translate-y-0 [.active_&]:opacity-100">
-          <div className="mx-auto flex min-h-0 w-[90%] flex-col gap-4 xl:mr-0 xl:ml-auto xl:w-11/12 xl:gap-8 xl:pl-14">
+          <div className="mx-auto flex min-h-0 w-[90%] flex-col gap-[min(1rem,2.5dvh)] xl:mr-0 xl:ml-auto xl:w-11/12 xl:gap-8 xl:pl-14">
             <div
               role="region"
               aria-labelledby="contact-title"
@@ -119,7 +120,7 @@ export default function ContactSection() {
                 )
                   event.stopPropagation()
               }}
-              className="scrollable-content border-site-border-faint bg-site-surface text-site-foreground min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-xl border p-4 text-base leading-normal shadow-xl backdrop-blur-md xl:space-y-4 xl:py-6 xl:pr-12 xl:pl-8 xl:text-2xl xl:leading-9"
+              className="scrollable-content border-site-border-faint bg-site-surface text-site-foreground min-h-0 space-y-2 overflow-y-auto overscroll-contain rounded-xl border p-[min(1rem,3dvh)] text-base leading-normal shadow-xl backdrop-blur-md xl:space-y-4 xl:py-6 xl:pr-12 xl:pl-8 xl:text-2xl xl:leading-9"
             >
               {CONTACT_BULLETS.map((bullet) => (
                 <p key={bullet} className="flex">
@@ -128,9 +129,15 @@ export default function ContactSection() {
                 </p>
               ))}
             </div>
-            <GlobalEmailCTA className="ease-spring-bouncy inline-block w-full shrink-0 rounded-tr-3xl bg-[#F38B57] px-4 py-3 text-center text-xl font-bold text-white shadow-xl transition-all duration-300 [--site-focus:var(--site-focus-contrast)] hover:scale-[1.02] hover:bg-[#ff9c6a] active:scale-95 xl:w-max xl:self-start xl:px-12 xl:py-6 xl:text-2xl">
-              {CONTACT_CTA}
-            </GlobalEmailCTA>
+            <div className="relative flex shrink-0 justify-start">
+              <div
+                id={CONTACT_COMPLETION.toasterId}
+                className="pointer-events-none absolute inset-x-0 bottom-full z-10 mb-3 flex justify-center"
+              />
+              <GlobalEmailCTA className="ease-spring-bouncy inline-block w-full rounded-tr-3xl bg-[#F38B57] px-4 py-[min(0.75rem,3dvh)] text-center text-xl font-bold text-white shadow-xl transition-all duration-300 [--site-focus:var(--site-focus-contrast)] hover:scale-[1.02] hover:bg-[#ff9c6a] active:scale-95 xl:w-max xl:px-12 xl:py-6 xl:text-2xl">
+                {CONTACT_CTA}
+              </GlobalEmailCTA>
+            </div>
           </div>
         </div>
       </div>

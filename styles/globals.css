@@ -298,3 +298,210 @@ body {
     margin-top: 0;
   }
 }
+
+.contact-invitation::before,
+.contact-invitation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    #fa5373,
+    #fd962e 16%,
+    #ffda45 30%,
+    #34d493 46%,
+    #1accd9 60%,
+    #6574ff 76%,
+    #bd5df8 90%,
+    #ff5e9c
+  );
+}
+
+.contact-invitation::before {
+  opacity: 0;
+}
+
+.contact-invitation::after {
+  top: auto;
+  height: 4px;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-invitation {
+    animation: invitation-arrive 320ms ease-out both;
+  }
+
+  .contact-invitation::after {
+    animation: reading-time var(--reading-time) linear forwards;
+  }
+
+  .contact-toast:disabled {
+    animation: invitation-leave var(--fade-time) ease-in both;
+  }
+
+  .contact-toast:disabled .contact-invitation::before {
+    animation: rainbow-sweep var(--fade-time) ease-out both;
+  }
+
+  .contact-toast:disabled .contact-invitation::after {
+    animation: celebration-fade var(--fade-time) ease-out both;
+  }
+
+  .end-of-site-confetti[data-leaving="true"] {
+    animation-name: celebration-fade;
+    animation-fill-mode: both;
+  }
+}
+
+@keyframes invitation-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes reading-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rainbow-sweep {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  42%,
+  to {
+    opacity: 0.32;
+    transform: translateY(0);
+  }
+}
+
+@keyframes invitation-leave {
+  0%,
+  28% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes celebration-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.contact-mascot {
+  --ink: light-dark(#251d38, #17152c);
+  --cream: light-dark(#fff9ed, #fff4d6);
+  --fur: light-dark(#94a5bf, #a5b7d1);
+  --mask: light-dark(#34304d, #393551);
+  --pink: light-dark(#f84b78, #ff7296);
+  --gold: light-dark(#f6a712, #ffda55);
+  --mint: light-dark(#00baa1, #5af4d3);
+  --sky: light-dark(#30c7f7, #57deff);
+  --violet: light-dark(#7956ed, #a991ff);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mapache-peek {
+    animation: peek-over-invitation 800ms ease-out both;
+  }
+
+  .mapache-paw {
+    animation: grab-invitation 350ms ease-out both;
+  }
+
+  .contact-toast:disabled .mapache-peek {
+    animation: duck-behind-invitation var(--fade-time) ease-in both;
+  }
+
+  .contact-toast:disabled .mapache-paw {
+    animation: grab-invitation var(--fade-time) ease-out reverse both;
+  }
+}
+
+@keyframes peek-over-invitation {
+  from {
+    transform: translateY(93px) rotate(-3.4deg);
+  }
+  22% {
+    transform: translateY(-34px) rotate(4deg);
+  }
+  45% {
+    transform: translateY(-53px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(-49px) rotate(-5.5deg);
+  }
+  to {
+    transform: translateY(-41px) rotate(-3.4deg);
+  }
+}
+
+@keyframes duck-behind-invitation {
+  to {
+    transform: translateY(93px) rotate(-3.4deg);
+  }
+}
+
+@keyframes grab-invitation {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.popper-streamer {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .party-popper {
+    animation: popper-recoil 440ms 40ms ease-out both;
+  }
+
+  .popper-streamer {
+    animation: popper-scatter var(--burst-time) var(--burst-delay) forwards;
+  }
+}
+
+@keyframes popper-recoil {
+  from {
+    transform: translateY(30px) scale(0);
+  }
+  45% {
+    transform: translate(5px, 6px) rotate(-8deg) scale(1.04);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes popper-scatter {
+  from {
+    opacity: 1;
+    transform: translate(0, 0);
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translate(calc(var(--drift) * 0.75), var(--rise)) rotate(190deg);
+    animation-timing-function: ease-in;
+  }
+  76% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), 55px) rotate(510deg);
+  }
+}

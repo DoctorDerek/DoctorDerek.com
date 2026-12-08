@@ -1,21 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
+import { toast, useToaster } from "react-hot-toast/headless"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 import type { FullPageApi } from "@/types/MapacheFullPageProps"
 
 const CONTACT_ANCHOR = "contact"
-const END_OF_SITE_TOAST_ID = "end-of-doctorderek"
 const SCROLL_END_TOLERANCE_PIXELS = 2
 const TOUCH_INTENT_MINIMUM_DISTANCE_PIXELS = 24
 const DOWNWARD_KEYS = new Set(["ArrowDown", "PageDown"])
-
-const showEndOfSiteToast = async () => {
-  const { toast } = await import("react-hot-toast")
-  toast(CONTACT_COMPLETION.toastMessage, {
-    id: END_OF_SITE_TOAST_ID,
-    ariaProps: { role: "status", "aria-live": "polite" },
-    style: { textAlign: "center", whiteSpace: "pre-line" },
-  })
-}
 
 const isAtScrollEnd = (scrollContainer: HTMLElement) =>
   scrollContainer.scrollHeight -
@@ -43,56 +34,51 @@ export default function useEndOfSiteCelebration(
   shouldReduceMotion: boolean,
 ) {
   const contactVisitIsActive = useRef(false)
-  const confettiCycleIsActive = useRef(false)
   const hasAnnouncedReducedMotionThisVisit = useRef(false)
   const touchStartY = useRef<number | null>(null)
-  const [isConfettiActive, setIsConfettiActive] = useState(false)
+  const { toasts } = useToaster({}, CONTACT_COMPLETION.toasterId)
+  const notice = toasts.at(0)
+  const noticeId = notice?.id
   const [shouldRenderCelebrationRuntime, setShouldRenderCelebrationRuntime] =
     useState(false)
 
   const beginContactVisit = useCallback(() => {
     contactVisitIsActive.current = true
-    confettiCycleIsActive.current = false
     hasAnnouncedReducedMotionThisVisit.current = false
-    setIsConfettiActive(false)
     setShouldRenderCelebrationRuntime(true)
   }, [])
 
   const endContactVisit = useCallback(() => {
+    if (!contactVisitIsActive.current) return
     contactVisitIsActive.current = false
-    confettiCycleIsActive.current = false
-    setIsConfettiActive(false)
+    touchStartY.current = null
+    toast.removeAll(CONTACT_COMPLETION.toasterId)
   }, [])
 
-  const completeConfetti = useCallback(() => {
-    confettiCycleIsActive.current = false
-    setIsConfettiActive(false)
-  }, [])
+  useEffect(() => endContactVisit, [endContactVisit])
 
   useEffect(() => {
     const celebrateContactEnd = (eventTarget: EventTarget | null) => {
       const activeSection = fullPageApiReference.current?.getActiveSection()
 
       if (
+        noticeId ||
         !contactVisitIsActive.current ||
         activeSection?.anchor !== CONTACT_ANCHOR ||
         !hasReachedContactEnd(activeSection.item, eventTarget)
       )
         return
 
-      if (shouldReduceMotion) {
-        if (hasAnnouncedReducedMotionThisVisit.current) return
-
-        hasAnnouncedReducedMotionThisVisit.current = true
-        void showEndOfSiteToast()
+      if (shouldReduceMotion && hasAnnouncedReducedMotionThisVisit.current)
         return
-      }
 
-      if (confettiCycleIsActive.current) return
-
-      confettiCycleIsActive.current = true
-      setIsConfettiActive(true)
-      void showEndOfSiteToast()
+      if (shouldReduceMotion) hasAnnouncedReducedMotionThisVisit.current = true
+      toast(CONTACT_COMPLETION.toastMessage, {
+        id: CONTACT_COMPLETION.toasterId,
+        toasterId: CONTACT_COMPLETION.toasterId,
+        duration: CONTACT_COMPLETION.durationMs,
+        removeDelay: CONTACT_COMPLETION.fadeMs,
+      })
     }
 
     const handleWheel = (event: WheelEvent) => {
@@ -151,13 +137,12 @@ export default function useEndOfSiteCelebration(
       window.removeEventListener("touchstart", handleTouchStart, true)
       window.removeEventListener("touchend", handleTouchEnd, true)
     }
-  }, [fullPageApiReference, shouldReduceMotion])
+  }, [fullPageApiReference, noticeId, shouldReduceMotion])
 
   return {
     beginContactVisit,
-    completeConfetti,
     endContactVisit,
-    isConfettiActive: isConfettiActive && !shouldReduceMotion,
+    notice,
     shouldRenderCelebrationRuntime,
   }
 }

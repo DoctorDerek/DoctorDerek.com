@@ -91,5 +91,5 @@ test("reads Contact in both wheel directions without leaving the section", async
   await page.mouse.wheel(0, -40)
   await expect.poll(position).toBeLessThan(previous)
   await expect(contact).toHaveClass(/fp-completely/)
-  await expect(page.getByText(/reached the end of my website/i)).toHaveCount(0)
+  await expect(page.getByText(/reached the end of my site/i)).toHaveCount(0)
 })

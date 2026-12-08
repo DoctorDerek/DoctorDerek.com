@@ -1,12 +1,9 @@
-import { act, fireEvent, renderHook, waitFor } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { act, fireEvent, renderHook } from "@testing-library/react"
+import { toast } from "react-hot-toast/headless"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
 import useEndOfSiteCelebration from "@/hooks/useEndOfSiteCelebration"
 import type { FullPageApi, FullPageSection } from "@/types/MapacheFullPageProps"
-
-const { toast } = vi.hoisted(() => ({ toast: vi.fn() }))
-
-vi.mock("react-hot-toast", () => ({ toast }))
 
 const createTouchList = (clientY: number | null) => {
   const touches = clientY === null ? [] : ([{ clientY } as Touch] as Touch[])
@@ -61,11 +58,12 @@ const createContactBoundary = () => {
 }
 
 describe("useEndOfSiteCelebration", () => {
-  beforeEach(() => toast.mockClear())
+  afterEach(() => {
+    vi.useRealTimers()
+    document.body.replaceChildren()
+  })
 
-  afterEach(() => document.body.replaceChildren())
-
-  it("celebrates only deliberate downward intent at the active Contact boundary", async () => {
+  it("celebrates only deliberate downward intent at the active Contact boundary", () => {
     const { activeSection, fullPageApiReference, scrollContainer } =
       createContactBoundary()
     const { result } = renderHook(() =>
@@ -73,19 +71,19 @@ describe("useEndOfSiteCelebration", () => {
     )
 
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     act(() => result.current.beginContactVisit())
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     scrollContainer.scrollTop = 600
     fireEvent.wheel(scrollContainer, { deltaY: -120 })
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     activeSection.anchor = "blog"
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     activeSection.anchor = "contact"
     const fullPageConsumedWheelEvent = new WheelEvent("wheel", {
@@ -96,19 +94,18 @@ describe("useEndOfSiteCelebration", () => {
     fullPageConsumedWheelEvent.preventDefault()
     fireEvent(scrollContainer, fullPageConsumedWheelEvent)
 
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
-    expect(toast).toHaveBeenCalledWith(CONTACT_COMPLETION.toastMessage, {
+    const notice = result.current.notice
+    expect(notice).toMatchObject({
+      message: CONTACT_COMPLETION.toastMessage,
       ariaProps: { "aria-live": "polite", role: "status" },
-      id: "end-of-doctorderek",
-      style: { textAlign: "center", whiteSpace: "pre-line" },
+      visible: true,
     })
-    expect(result.current.isConfettiActive).toBe(true)
 
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).toHaveBeenCalledOnce()
+    expect(result.current.notice?.id).toBe(notice?.id)
   })
 
-  it("supports keyboard intent while ignoring form controls", async () => {
+  it("supports keyboard intent while ignoring form controls", () => {
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
     const input = document.createElement("input")
@@ -124,13 +121,13 @@ describe("useEndOfSiteCelebration", () => {
     fireEvent.keyDown(input, { key: "ArrowDown" })
     fireEvent.keyDown(contentEditable, { key: "PageDown" })
     fireEvent.keyDown(window, { key: "End" })
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     fireEvent.keyDown(window, { key: "PageDown" })
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
+    expect(result.current.notice?.visible).toBe(true)
   })
 
-  it("lets the reader scroll to either end of the Contact card before celebrating outside it", async () => {
+  it("lets the reader scroll to either end of the Contact card before celebrating outside it", () => {
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     const card = document.createElement("div")
     card.className = "scrollable-content"
@@ -147,13 +144,13 @@ describe("useEndOfSiteCelebration", () => {
     fireEvent.keyDown(paragraph, { key: "PageDown" })
     fireTouch(paragraph, "touchstart", 100)
     fireTouch(paragraph, "touchend", 60)
-    expect(result.current.isConfettiActive).toBe(false)
+    expect(result.current.notice).toBeUndefined()
 
     fireEvent.wheel(scrollContainer, { deltaY: 40 })
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
+    expect(result.current.notice?.visible).toBe(true)
   })
 
-  it("recognizes an upward touch gesture without reacting below its threshold", async () => {
+  it("recognizes an upward touch gesture without reacting below its threshold", () => {
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
     const { result } = renderHook(() =>
@@ -163,18 +160,42 @@ describe("useEndOfSiteCelebration", () => {
     act(() => result.current.beginContactVisit())
     fireTouch(scrollContainer, "touchstart", null)
     fireTouch(scrollContainer, "touchend", 60)
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     fireTouch(scrollContainer, "touchstart", 100)
     fireTouch(scrollContainer, "touchend", 80)
-    expect(toast).not.toHaveBeenCalled()
+    expect(result.current.notice).toBeUndefined()
 
     fireTouch(scrollContainer, "touchstart", 100)
     fireTouch(scrollContainer, "touchend", 60)
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
+    expect(result.current.notice?.visible).toBe(true)
   })
 
-  it("rearms after each completed burst and cancels abandoned confetti", async () => {
+  it("coalesces a wheel burst before React commits the first notice", () => {
+    vi.useFakeTimers()
+    const { fullPageApiReference, scrollContainer } = createContactBoundary()
+    scrollContainer.scrollTop = 600
+    const { result } = renderHook(() =>
+      useEndOfSiteCelebration(fullPageApiReference, false),
+    )
+
+    act(() => result.current.beginContactVisit())
+    act(() => {
+      for (let index = 0; index < 4; index++)
+        scrollContainer.dispatchEvent(
+          new WheelEvent("wheel", { deltaY: 80, bubbles: true }),
+        )
+    })
+    expect(result.current.notice?.visible).toBe(true)
+    act(() => toast.dismiss(result.current.notice!.id))
+    act(() => {
+      vi.advanceTimersByTime(CONTACT_COMPLETION.fadeMs)
+    })
+    expect(result.current.notice).toBeUndefined()
+  })
+
+  it("keeps the full reading window and rearms only after the rainbow exit", () => {
+    vi.useFakeTimers()
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
     const { result } = renderHook(() =>
@@ -184,29 +205,38 @@ describe("useEndOfSiteCelebration", () => {
     act(() => result.current.beginContactVisit())
     expect(result.current.shouldRenderCelebrationRuntime).toBe(true)
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
-    expect(result.current.isConfettiActive).toBe(true)
+    const firstStart = result.current.notice?.createdAt
+    act(() => {
+      vi.advanceTimersByTime(9_999)
+    })
+    fireEvent.wheel(scrollContainer, { deltaY: 120 })
+    expect(result.current.notice).toMatchObject({
+      createdAt: firstStart,
+      visible: true,
+    })
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    fireEvent.keyDown(window, { key: "PageDown" })
+    expect(result.current.notice).toMatchObject({
+      createdAt: firstStart,
+      visible: false,
+    })
+    act(() => {
+      vi.advanceTimersByTime(560)
+    })
+    expect(result.current.notice).toBeUndefined()
 
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).toHaveBeenCalledOnce()
-
-    act(() => result.current.completeConfetti())
-    expect(result.current.isConfettiActive).toBe(false)
-    fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    await waitFor(() => expect(toast).toHaveBeenCalledTimes(2))
-    expect(result.current.isConfettiActive).toBe(true)
-
+    expect(result.current.notice?.visible).toBe(true)
+    expect(result.current.notice?.createdAt).not.toBe(firstStart)
     act(() => result.current.endContactVisit())
-    act(() => result.current.beginContactVisit())
-    fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    await waitFor(() => expect(toast).toHaveBeenCalledTimes(3))
-    expect(result.current.isConfettiActive).toBe(true)
-
-    act(() => result.current.endContactVisit())
-    expect(result.current.isConfettiActive).toBe(false)
+    expect(result.current.notice).toBeUndefined()
   })
 
-  it("keeps the accessible toast while suppressing reduced-motion confetti", async () => {
+  it("limits reduced-motion announcements to one per Contact visit", () => {
+    vi.useFakeTimers()
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
     const { result } = renderHook(() =>
@@ -215,18 +245,19 @@ describe("useEndOfSiteCelebration", () => {
 
     act(() => result.current.beginContactVisit())
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-
-    await waitFor(() => expect(toast).toHaveBeenCalledOnce())
-    expect(result.current.isConfettiActive).toBe(false)
-
+    expect(result.current.notice?.visible).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(CONTACT_COMPLETION.durationMs)
+    })
+    act(() => {
+      vi.advanceTimersByTime(CONTACT_COMPLETION.fadeMs)
+    })
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    expect(toast).toHaveBeenCalledOnce()
+    expect(result.current.notice).toBeUndefined()
 
     act(() => result.current.endContactVisit())
     act(() => result.current.beginContactVisit())
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-
-    await waitFor(() => expect(toast).toHaveBeenCalledTimes(2))
-    expect(result.current.isConfettiActive).toBe(false)
+    expect(result.current.notice?.visible).toBe(true)
   })
 })

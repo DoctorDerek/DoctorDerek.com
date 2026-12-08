@@ -94,9 +94,8 @@ function PortfolioExperience({
   useHorizontalWheelNavigation(fullPageApiReference)
   const {
     beginContactVisit,
-    completeConfetti,
     endContactVisit,
-    isConfettiActive,
+    notice,
     shouldRenderCelebrationRuntime,
   } = useEndOfSiteCelebration(fullPageApiReference, shouldReduceMotion)
 
@@ -153,8 +152,8 @@ function PortfolioExperience({
       />
       {shouldRenderCelebrationRuntime && (
         <EndOfSiteCelebration
-          isConfettiActive={isConfettiActive}
-          onConfettiComplete={completeConfetti}
+          notice={notice}
+          shouldReduceMotion={shouldReduceMotion}
         />
       )}
 

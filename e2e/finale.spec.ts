@@ -62,6 +62,43 @@ test("rewards a deliberate attempt past Contact and cancels confetti on departur
   await expect(page.locator(".end-of-site-confetti")).toHaveCount(0)
 })
 
+test("replays the mascot, countdown and confetti without replacing the focused button", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await openContact(page)
+  await reachContactScrollEnd(page)
+  await page.keyboard.press("ArrowDown")
+  const button = dismissal(page)
+  const confetti = page.locator(".end-of-site-confetti")
+  await expect(confetti).toBeVisible()
+  await button.focus()
+  const animatedParts =
+    ".contact-mascot, .contact-invitation, .end-of-site-confetti"
+  await expect(page.locator(animatedParts)).toHaveCount(3)
+  const firstRun = await page.evaluateHandle(
+    (selector) => document.querySelectorAll(selector),
+    animatedParts,
+  )
+
+  await page.keyboard.press("PageDown")
+  await expect
+    .poll(() =>
+      firstRun.evaluate((parts) =>
+        Array.from(parts).every((part) => !part.isConnected),
+      ),
+    )
+    .toBe(true)
+  await expect(button).toBeFocused()
+  await expect(completionStatus(page)).toHaveCount(1)
+  await expect(button.locator(".party-popper")).toHaveCount(2)
+  await expect(button.locator(".contact-invitation")).toBeVisible()
+  await expect(confetti).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(button).toHaveCount(0)
+  await expect(confetti).toHaveCount(0)
+})
+
 test("announces the Contact boundary without confetti for reduced motion", async ({
   page,
 }) => {

@@ -30,8 +30,8 @@ function PartyPopper() {
             {
               "--drift": `${drift}px`,
               "--rise": `${-rise}px`,
-              animationDelay: `${240 + (index % 4) * 25}ms`,
-              animationDuration: `${780 + rise * 6}ms`,
+              "--burst-delay": `${240 + (index % 4) * 25}ms`,
+              "--burst-time": `${780 + rise * 6}ms`,
             } as CSSProperties
           }
         />

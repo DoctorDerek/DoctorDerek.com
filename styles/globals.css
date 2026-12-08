@@ -471,8 +471,7 @@ body {
   }
 
   .popper-streamer {
-    animation-name: popper-scatter;
-    animation-fill-mode: forwards;
+    animation: popper-scatter var(--burst-time) var(--burst-delay) forwards;
   }
 }
 

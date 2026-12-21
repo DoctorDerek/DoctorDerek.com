@@ -6,6 +6,7 @@ import type { FullPageApi } from "@/types/MapacheFullPageProps"
 const CONTACT_ANCHOR = "contact"
 const SCROLL_END_TOLERANCE_PIXELS = 2
 const TOUCH_INTENT_MINIMUM_DISTANCE_PIXELS = 24
+const WHEEL_GESTURE_GAP_MS = 200
 const DOWNWARD_KEYS = new Set(["ArrowDown", "PageDown"])
 
 const isAtScrollEnd = (scrollContainer: HTMLElement) =>
@@ -35,10 +36,11 @@ export default function useEndOfSiteCelebration(
 ) {
   const contactVisitIsActive = useRef(false)
   const hasAnnouncedReducedMotionThisVisit = useRef(false)
+  const lastDownwardWheelTime = useRef(Number.NEGATIVE_INFINITY)
   const touchStartY = useRef<number | null>(null)
   const { toasts } = useToaster({}, CONTACT_COMPLETION.toasterId)
   const notice = toasts.at(0)
-  const noticeId = notice?.id
+  const isLeaving = notice?.visible === false
   const [shouldRenderCelebrationRuntime, setShouldRenderCelebrationRuntime] =
     useState(false)
 
@@ -51,6 +53,7 @@ export default function useEndOfSiteCelebration(
   const endContactVisit = useCallback(() => {
     if (!contactVisitIsActive.current) return
     contactVisitIsActive.current = false
+    lastDownwardWheelTime.current = Number.NEGATIVE_INFINITY
     touchStartY.current = null
     toast.removeAll(CONTACT_COMPLETION.toasterId)
   }, [])
@@ -58,18 +61,28 @@ export default function useEndOfSiteCelebration(
   useEffect(() => endContactVisit, [endContactVisit])
 
   useEffect(() => {
-    const celebrateContactEnd = (eventTarget: EventTarget | null) => {
+    const celebrateContactEnd = (
+      event: WheelEvent | KeyboardEvent | TouchEvent,
+    ) => {
       const activeSection = fullPageApiReference.current?.getActiveSection()
 
       if (
-        noticeId ||
         !contactVisitIsActive.current ||
         activeSection?.anchor !== CONTACT_ANCHOR ||
-        !hasReachedContactEnd(activeSection.item, eventTarget)
+        !hasReachedContactEnd(activeSection.item, event.target)
       )
         return
 
-      if (shouldReduceMotion && hasAnnouncedReducedMotionThisVisit.current)
+      if (event instanceof WheelEvent) {
+        const gap = event.timeStamp - lastDownwardWheelTime.current
+        lastDownwardWheelTime.current = event.timeStamp
+        if (gap < WHEEL_GESTURE_GAP_MS) return
+      }
+
+      if (
+        isLeaving ||
+        (shouldReduceMotion && hasAnnouncedReducedMotionThisVisit.current)
+      )
         return
 
       if (shouldReduceMotion) hasAnnouncedReducedMotionThisVisit.current = true
@@ -82,7 +95,7 @@ export default function useEndOfSiteCelebration(
     }
 
     const handleWheel = (event: WheelEvent) => {
-      if (event.deltaY > 0) celebrateContactEnd(event.target)
+      if (event.deltaY > 0) celebrateContactEnd(event)
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -94,10 +107,11 @@ export default function useEndOfSiteCelebration(
 
       if (
         !event.defaultPrevented &&
+        !event.repeat &&
         !isFormControl &&
         DOWNWARD_KEYS.has(event.key)
       )
-        celebrateContactEnd(eventTarget)
+        celebrateContactEnd(event)
     }
 
     const handleTouchStart = (event: TouchEvent) => {
@@ -114,7 +128,7 @@ export default function useEndOfSiteCelebration(
         touchEndY !== undefined &&
         initialTouchY - touchEndY >= TOUCH_INTENT_MINIMUM_DISTANCE_PIXELS
       )
-        celebrateContactEnd(event.target)
+        celebrateContactEnd(event)
     }
 
     window.addEventListener("wheel", handleWheel, {
@@ -137,7 +151,7 @@ export default function useEndOfSiteCelebration(
       window.removeEventListener("touchstart", handleTouchStart, true)
       window.removeEventListener("touchend", handleTouchEnd, true)
     }
-  }, [fullPageApiReference, noticeId, shouldReduceMotion])
+  }, [fullPageApiReference, isLeaving, shouldReduceMotion])
 
   return {
     beginContactVisit,

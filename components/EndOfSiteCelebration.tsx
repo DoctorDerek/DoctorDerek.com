@@ -67,7 +67,7 @@ export default function EndOfSiteCelebration({
         anchor,
       )}
       {notice && !shouldReduceMotion && (
-        <ConfettiShower key={notice.id} leaving={!notice.visible} />
+        <ConfettiShower key={notice.createdAt} leaving={!notice.visible} />
       )}
     </>
   )

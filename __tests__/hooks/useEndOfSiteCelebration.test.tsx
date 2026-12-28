@@ -150,7 +150,8 @@ describe("useEndOfSiteCelebration", () => {
     expect(result.current.notice?.visible).toBe(true)
   })
 
-  it("recognizes an upward touch gesture without reacting below its threshold", () => {
+  it("replays only on a fresh upward swipe that reaches the threshold", () => {
+    vi.useFakeTimers()
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
     const { result } = renderHook(() =>
@@ -169,6 +170,15 @@ describe("useEndOfSiteCelebration", () => {
     fireTouch(scrollContainer, "touchstart", 100)
     fireTouch(scrollContainer, "touchend", 60)
     expect(result.current.notice?.visible).toBe(true)
+    const firstStart = result.current.notice!.createdAt
+    act(() => {
+      vi.advanceTimersByTime(4_000)
+    })
+    fireTouch(scrollContainer, "touchend", 10)
+    expect(result.current.notice?.createdAt).toBe(firstStart)
+    fireTouch(scrollContainer, "touchstart", 100)
+    fireTouch(scrollContainer, "touchend", 76)
+    expect(result.current.notice?.createdAt).toBe(firstStart + 4_000)
   })
 
   it("coalesces a wheel burst before React commits the first notice", () => {
@@ -194,7 +204,38 @@ describe("useEndOfSiteCelebration", () => {
     expect(result.current.notice).toBeUndefined()
   })
 
-  it("keeps the full reading window and rearms only after the rainbow exit", () => {
+  it("counts wheel momentum as one gesture until 200 ms of quiet", () => {
+    vi.useFakeTimers()
+    const { fullPageApiReference, scrollContainer } = createContactBoundary()
+    scrollContainer.scrollTop = 600
+    const { result } = renderHook(() =>
+      useEndOfSiteCelebration(fullPageApiReference, false),
+    )
+    const wheelAfter = (milliseconds: number) => {
+      act(() => {
+        vi.advanceTimersByTime(milliseconds)
+      })
+      const wheel = new WheelEvent("wheel", { bubbles: true, deltaY: 80 })
+      Object.defineProperty(wheel, "timeStamp", { value: performance.now() })
+      fireEvent(scrollContainer, wheel)
+    }
+
+    act(() => result.current.beginContactVisit())
+    wheelAfter(0)
+    const firstStart = result.current.notice!.createdAt
+    wheelAfter(150)
+    wheelAfter(199)
+    expect(result.current.notice?.createdAt).toBe(firstStart)
+    wheelAfter(200)
+    expect(result.current.notice?.createdAt).toBe(Date.now())
+
+    act(() => result.current.endContactVisit())
+    act(() => result.current.beginContactVisit())
+    wheelAfter(1)
+    expect(result.current.notice?.createdAt).toBe(Date.now())
+  })
+
+  it("renews the same notice for ten seconds and protects its rainbow exit", () => {
     vi.useFakeTimers()
     const { fullPageApiReference, scrollContainer } = createContactBoundary()
     scrollContainer.scrollTop = 600
@@ -205,32 +246,40 @@ describe("useEndOfSiteCelebration", () => {
     act(() => result.current.beginContactVisit())
     expect(result.current.shouldRenderCelebrationRuntime).toBe(true)
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
-    const firstStart = result.current.notice?.createdAt
+    const { id, createdAt } = result.current.notice!
     act(() => {
       vi.advanceTimersByTime(9_999)
     })
-    fireEvent.wheel(scrollContainer, { deltaY: 120 })
+    fireEvent.keyDown(window, { key: "PageDown", repeat: true })
+    expect(result.current.notice?.createdAt).toBe(createdAt)
+    fireEvent.keyDown(window, { key: "PageDown" })
+    const replayStart = createdAt + 9_999
     expect(result.current.notice).toMatchObject({
-      createdAt: firstStart,
+      id,
+      createdAt: replayStart,
       visible: true,
     })
 
     act(() => {
+      vi.advanceTimersByTime(9_999)
+    })
+    expect(result.current.notice?.visible).toBe(true)
+    act(() => {
       vi.advanceTimersByTime(1)
     })
-    fireEvent.keyDown(window, { key: "PageDown" })
+    fireEvent.keyDown(window, { key: "ArrowDown" })
     expect(result.current.notice).toMatchObject({
-      createdAt: firstStart,
+      createdAt: replayStart,
       visible: false,
     })
     act(() => {
-      vi.advanceTimersByTime(560)
+      vi.advanceTimersByTime(CONTACT_COMPLETION.fadeMs)
     })
     expect(result.current.notice).toBeUndefined()
 
-    fireEvent.wheel(scrollContainer, { deltaY: 120 })
+    fireEvent.keyDown(window, { key: "ArrowDown" })
     expect(result.current.notice?.visible).toBe(true)
-    expect(result.current.notice?.createdAt).not.toBe(firstStart)
+    expect(result.current.notice?.createdAt).not.toBe(replayStart)
     act(() => result.current.endContactVisit())
     expect(result.current.notice).toBeUndefined()
   })
@@ -247,8 +296,13 @@ describe("useEndOfSiteCelebration", () => {
     fireEvent.wheel(scrollContainer, { deltaY: 120 })
     expect(result.current.notice?.visible).toBe(true)
     act(() => {
-      vi.advanceTimersByTime(CONTACT_COMPLETION.durationMs)
+      vi.advanceTimersByTime(4_000)
     })
+    fireEvent.keyDown(window, { key: "PageDown" })
+    act(() => {
+      vi.advanceTimersByTime(CONTACT_COMPLETION.durationMs - 4_000)
+    })
+    expect(result.current.notice?.visible).toBe(false)
     act(() => {
       vi.advanceTimersByTime(CONTACT_COMPLETION.fadeMs)
     })

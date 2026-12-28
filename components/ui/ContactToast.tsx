@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from "react"
+import { Fragment, useEffect, type CSSProperties } from "react"
 import { resolveValue, toast, type Toast } from "react-hot-toast/headless"
 import ContactMascot from "@/components/ui/ContactMascot"
 import { CONTACT_COMPLETION } from "@/constants/CONTACT_COMPLETION"
@@ -36,11 +36,13 @@ export default function ContactToast({
       disabled={!visible}
       onClick={() => dismiss(id)}
     >
-      <ContactMascot />
-      <span className="contact-invitation border-site-border relative isolate block w-full shrink-0 overflow-hidden rounded-xl border bg-[light-dark(white,#171126)] px-4 pt-3.5 pb-4 text-balance whitespace-pre-line shadow-lg max-[380px]:px-2.5">
-        {resolveValue(notice.message, notice)}
-        <span aria-hidden="true">&nbsp;🥳</span>
-      </span>
+      <Fragment key={notice.createdAt}>
+        <ContactMascot />
+        <span className="contact-invitation border-site-border relative isolate block w-full shrink-0 overflow-hidden rounded-xl border bg-[light-dark(white,#171126)] px-4 pt-3.5 pb-4 text-balance whitespace-pre-line shadow-lg max-[380px]:px-2.5">
+          {resolveValue(notice.message, notice)}
+          <span aria-hidden="true">&nbsp;🥳</span>
+        </span>
+      </Fragment>
     </button>
   )
 }

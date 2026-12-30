@@ -123,8 +123,8 @@ importers:
         specifier: ^1
         version: 1.2.1
       doctorderek-cicd:
-        specifier: git+https://github.com/DoctorDerek/DoctorDerekCICD.git#06222a4796577fab3ba5e0dba5974c0a22339f0d
-        version: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/06222a4796577fab3ba5e0dba5974c0a22339f0d(@playwright/test@1.62.1)
+        specifier: git+https://github.com/DoctorDerek/DoctorDerekCICD.git#cd9d3c3b24dfdcf1129837656a679598201de4b1
+        version: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/cd9d3c3b24dfdcf1129837656a679598201de4b1(@playwright/test@1.62.1)(eslint@9.39.4(jiti@2.7.0))(prettier@3.9.6)
       eslint:
         specifier: ^9
         version: 9.39.4(jiti@2.7.0)
@@ -2421,12 +2421,14 @@ packages:
   devtools-protocol@0.0.1704951:
     resolution: {integrity: sha512-GQhQOs9u/Mvm1zMtJIH872JS4AskuZdUSsPNPk4ChahtWAUqgz6atEtIsMt+nO7MqF1Ic4HxII/k8Cu36JivNg==}
 
-  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/06222a4796577fab3ba5e0dba5974c0a22339f0d:
-    resolution: {gitHosted: true, integrity: sha512-UVgiye6Mfi4K+bykk8bOVSKVT1Z4rBX7kdtjkUOW1V3RxC9OGs3icGN3uiQrwCV0NDty5XF49UROZMhLkmwS6w==, tarball: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/06222a4796577fab3ba5e0dba5974c0a22339f0d}
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/cd9d3c3b24dfdcf1129837656a679598201de4b1:
+    resolution: {gitHosted: true, integrity: sha512-M3WWYlg4T9Sg/IF9PT7u3Aeo5Hf6YG7kvKw+zApIBVvYsk3/CUWxqB/OAgYE0RmFGxFyksNzZxZ+Yh96fNy3bg==, tarball: https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/cd9d3c3b24dfdcf1129837656a679598201de4b1}
     version: 0.0.0
     engines: {node: 24.x}
     peerDependencies:
       '@playwright/test': ^1
+      eslint: ^9 || ^10
+      prettier: ^3
 
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
@@ -6848,12 +6850,36 @@ snapshots:
 
   devtools-protocol@0.0.1704951: {}
 
-  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/06222a4796577fab3ba5e0dba5974c0a22339f0d(@playwright/test@1.62.1):
+  doctorderek-cicd@https://codeload.github.com/DoctorDerek/DoctorDerekCICD/tar.gz/cd9d3c3b24dfdcf1129837656a679598201de4b1(@playwright/test@1.62.1)(eslint@9.39.4(jiti@2.7.0))(prettier@3.9.6):
     dependencies:
+      '@ianvs/prettier-plugin-sort-imports': 4.7.1(prettier@3.9.6)
       '@playwright/test': 1.62.1
       '@types/http-cache-semantics': 4.2.0
+      eslint: 9.39.4(jiti@2.7.0)
       http-cache-semantics: 4.3.0
       jiti: 2.7.0
+      prettier: 3.9.6
+      prettier-plugin-tailwindcss: 0.8.1(@ianvs/prettier-plugin-sort-imports@4.7.1(prettier@3.9.6))(prettier@3.9.6)
+    transitivePeerDependencies:
+      - '@prettier/plugin-hermes'
+      - '@prettier/plugin-oxc'
+      - '@prettier/plugin-pug'
+      - '@shopify/prettier-plugin-liquid'
+      - '@trivago/prettier-plugin-sort-imports'
+      - '@vue/compiler-sfc'
+      - '@zackad/prettier-plugin-twig'
+      - content-tag
+      - prettier-plugin-astro
+      - prettier-plugin-css-order
+      - prettier-plugin-ember-template-tag
+      - prettier-plugin-jsdoc
+      - prettier-plugin-marko
+      - prettier-plugin-multiline-arrays
+      - prettier-plugin-organize-attributes
+      - prettier-plugin-organize-imports
+      - prettier-plugin-sort-imports
+      - prettier-plugin-svelte
+      - supports-color
 
   doctrine@2.1.0:
     dependencies:

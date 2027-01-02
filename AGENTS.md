@@ -41,7 +41,7 @@ Before planning and after compaction or a model change, read this guide, applica
 
 ## 4. TOOLING & PACKAGE MASTERY
 
-- **Runtime Environment:** Use the Node LTS version in `.node-version`. For local development, CI, and Vercel, use the exact `pnpm` release and integrity hash pinned by `packageManager` in `package.json`. For approved pin updates, verify and use the latest stable `pnpm` release, including major upgrades. To initialize the environment on Windows, use this exact command: `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; corepack enable pnpm; pnpm --version`
+- **Runtime Environment:** Use fnm to install the latest patch for the Node LTS major in `.node-version` and install standalone pnpm. Use the exact pnpm release and integrity hash from `packageManager` in `package.json`. Verify the actual Node and pnpm versions locally, in CI and on Vercel. For approved pin updates, verify and use the latest stable pnpm release, including major upgrades. Initialize PowerShell with `Set-ExecutionPolicy Bypass -Scope Process -Force; fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use; node --version; pnpm --version`
 - **The `^MAJOR` Package Law:** When modifying `package.json`, you MUST manually edit the file to use bare `^MAJOR` versions. Let the `pnpm` lockfile handle exact minor/patch pinning. Be sure to run `pnpm install` afterwards to update the lockfile.
   - _Zero-major exception:_ Packages starting with `0` do not follow semver safely; they MUST use `^0.MINOR.PATCH`.
 - **Package Verification:** Never hallucinate package versions. Execute `pnpm info <package> version` in the terminal to verify factual data before updating lockfiles.

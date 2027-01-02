@@ -31,6 +31,7 @@ export default defineConfig({
       reporter: ["text", "html", "json", "lcov"],
     },
     environment: "happy-dom",
+    execArgv: ["--no-webstorage"],
     include: ["**/*.test.tsx", "**/*.test.ts"],
     setupFiles: ["./vitest.setup.ts"],
   },

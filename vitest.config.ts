@@ -19,7 +19,7 @@ export default defineConfig({
         "machines/**/*.{ts,tsx}",
         "utils/**/*.{ts,tsx}",
         "scripts/ghost-assets/**/*.ts",
-        "scripts/dependencies/dependabotMergePolicy.ts",
+
       ],
       exclude: [
         ...coverageConfigDefaults.exclude,

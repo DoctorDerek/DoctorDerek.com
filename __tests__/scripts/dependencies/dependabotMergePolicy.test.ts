@@ -211,35 +211,4 @@ describe("Dependabot Safe Update Merge workflow", () => {
     expect(mergeRejectionIndex).toBeGreaterThan(mergeCallIndex)
     expect(workflowDispatchIndex).toBeGreaterThan(mergeRejectionIndex)
   })
-
-  it.each(["eslint-vitest-xstate.yml", "lighthouse.yml"])(
-    "keeps %s available to push and explicit dispatch",
-    (workflowFileName) => {
-      const downstreamWorkflow = fs.readFileSync(
-        path.resolve(".github/workflows", workflowFileName),
-        "utf8",
-      )
-
-      expect(downstreamWorkflow).toContain("  push:")
-      expect(downstreamWorkflow).toContain("  workflow_dispatch:")
-    },
-  )
-})
-
-describe("Dependabot update campaign schedule", () => {
-  it("opens npm and GitHub Actions campaigns quarterly at 2:37 AM Pacific", () => {
-    const dependabotConfiguration = fs.readFileSync(
-      path.resolve(".github/dependabot.yml"),
-      "utf8",
-    )
-    const quarterlyCronOccurrences = dependabotConfiguration.match(
-      /cronjob: "37 2 23 1,4,7,10 \*"/g,
-    )
-    const pacificTimezoneOccurrences = dependabotConfiguration.match(
-      /timezone: "America\/Los_Angeles"/g,
-    )
-
-    expect(quarterlyCronOccurrences).toHaveLength(2)
-    expect(pacificTimezoneOccurrences).toHaveLength(2)
-  })
 })

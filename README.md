@@ -49,13 +49,9 @@ pnpm install
 pnpm dev
 ```
 
-## Automated maintenance
-
-DoctorDerek.com is the sole initial pilot for [MA’AM — Minimal-Attention Automated Maintenance](https://github.com/DoctorDerek/DoctorDerekCICD/blob/main/PACKAGE_UPDATER_SPEC.md). [renovate.json](renovate.json) references an immutable shared-policy revision and explicitly keeps `enabled: false`. Automatic maintenance remains paused; publishing this setup does not install an app or enable update PRs or auto-merge.
-
 [pnpm-workspace.yaml](pnpm-workspace.yaml) requires seven days of release maturity and a publication timestamp, including for locked packages. Review new dependency build requests before allowing scripts to run.
 
-Activation requires separate approval and the [shared pilot setup and verification gates](https://github.com/DoctorDerek/DoctorDerekCICD/blob/main/USAGE.md#activation-evidence-gates). Vercel manages minor and patch updates within the selected Node major. Check the build logs for the actual Node and pnpm versions. No other repository is enrolled by this setup.
+Vercel manages minor and patch updates within the selected Node major. Check the build logs for the actual Node and pnpm versions.
 
 ## Verification
 

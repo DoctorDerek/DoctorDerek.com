@@ -1,14 +1,11 @@
-import type { MapacheFullPageProps } from "@/types/MapacheFullPageProps"
+import type { FullPageMotionOptions } from "@/types/MapacheFullPageProps"
 
 const FULL_PAGE_SCROLLING_SPEED_MILLISECONDS = 700
 const REDUCED_MOTION_SCROLLING_SPEED_MILLISECONDS = 0
 
 export default function getFullPageMotionOptions(
   shouldReduceMotion: boolean,
-): Pick<
-  MapacheFullPageProps,
-  "animateAnchor" | "cards" | "cinematic" | "scrollingSpeed"
-> {
+): FullPageMotionOptions {
   return {
     animateAnchor: !shouldReduceMotion,
     cards: shouldReduceMotion ? false : "slides",

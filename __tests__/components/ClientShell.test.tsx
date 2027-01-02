@@ -8,19 +8,25 @@ import type {
   FullPageSection,
   MapacheFullPageProps,
 } from "@/types/MapacheFullPageProps"
+import getFullPageMotionOptions from "@/utils/fullPageMotionOptions"
 
-const fixture = vi.hoisted(() => ({
-  props: null as MapacheFullPageProps | null,
-  api: null as FullPageApi | null,
+type FullPageFixture = {
+  props: MapacheFullPageProps | null
+  api: FullPageApi | undefined
+}
+
+const fixture = vi.hoisted<FullPageFixture>(() => ({
+  props: null,
+  api: undefined,
 }))
 
 vi.mock("@fullpage/react-fullpage", () => {
   const Fullpage = (props: MapacheFullPageProps) => {
     fixture.props = props
     return props.render!({
-      fullpageApi: fixture.api!,
+      fullpageApi: fixture.api,
       state: {
-        initialized: true,
+        initialized: fixture.api !== undefined,
         sectionCount: 3,
         slideCount: 0,
         destination: null,
@@ -98,7 +104,10 @@ function createSection(anchor: string, index: number): FullPageSection {
 }
 
 function createFullPageApi(section: FullPageSection): FullPageApi {
+  const options = getFullPageMotionOptions(false)
+
   return {
+    getFullpageData: () => ({ options }),
     getActiveSection: () => section,
     getActiveSlide: () => section,
     getScrollX: () => 0,
@@ -116,7 +125,9 @@ function createFullPageApi(section: FullPageSection): FullPageApi {
     setAllowScrolling: vi.fn(),
     setKeyboardScrolling: vi.fn(),
     setRecordHistory: vi.fn(),
-    setScrollingSpeed: vi.fn(),
+    setScrollingSpeed: (milliseconds) => {
+      options.scrollingSpeed = milliseconds
+    },
     destroy: vi.fn(),
     reBuild: vi.fn(),
     setResponsive: vi.fn(),
@@ -156,6 +167,7 @@ describe("client shell navigation integration", () => {
   })
 
   it("renders passed sections, next-section links and the existing deferred startup boundary", () => {
+    fixture.api = undefined
     renderShell()
     expect(fixture.props?.anchors).toEqual(["home", "intro", "contact"])
     expect(screen.getByRole("main").children).toHaveLength(3)
@@ -218,6 +230,9 @@ describe("client shell navigation integration", () => {
     const home = createSection("home", 0)
     const contact = createSection("contact", 2)
     expect(fixture.props?.cinematic).toBe(false)
+    expect(fixture.api?.getFullpageData().options).toEqual(
+      getFullPageMotionOptions(true),
+    )
     act(() => fixture.props!.onLeave!(home, contact, "down"))
     expect(fixture.props?.cinematicOptions?.effect).toBe("zoom")
     act(() => fixture.props!.afterLoad!(home, contact, "down"))

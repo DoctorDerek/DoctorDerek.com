@@ -14,7 +14,15 @@ export type FullPageSlide = {
   isLast: boolean
 }
 
+export type FullPageMotionOptions = Required<
+  Pick<
+    MapacheFullPageProps,
+    "animateAnchor" | "cards" | "cinematic" | "scrollingSpeed"
+  >
+>
+
 export type FullPageApi = {
+  getFullpageData: () => { options: FullPageMotionOptions }
   getActiveSection: () => FullPageSection
   getActiveSlide: () => FullPageSlide
   getScrollY: () => number
@@ -56,7 +64,7 @@ export type MapacheFullPageProps = {
   pluginWrapper?: () => void
   render?: (comp: {
     state: FullPageState
-    fullpageApi: FullPageApi
+    fullpageApi: FullPageApi | undefined
   }) => React.ReactElement
   anchors?: string[]
 

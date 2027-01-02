@@ -3,7 +3,7 @@
 import ReactFullpage from "@fullpage/react-fullpage"
 import cx from "classix"
 import dynamic from "next/dynamic"
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import MotionAwareAmbience from "@/components/MotionAwareAmbience"
 import MotionPreferenceProvider, {
   useMotionPreference,
@@ -80,7 +80,8 @@ function PortfolioExperience({
   const [cinematicEffect, setCinematicEffect] = useState("zoom")
   const [hasTypewriterStarted, setHasTypewriterStarted] = useState(false)
   const fullPageApiReference = useRef<FullPageApi | null>(null)
-  const fullPageMotionOptions = getFullPageMotionOptions(shouldReduceMotion)
+  const { animateAnchor, cards, cinematic, scrollingSpeed } =
+    getFullPageMotionOptions(shouldReduceMotion)
   const {
     shouldAnimateBackgroundColor,
     shouldLoadDeferredTypography,
@@ -98,6 +99,17 @@ function PortfolioExperience({
     notice,
     shouldRenderCelebrationRuntime,
   } = useEndOfSiteCelebration(fullPageApiReference, shouldReduceMotion)
+
+  useLayoutEffect(() => {
+    const api = fullPageApiReference.current
+    if (!api) return
+
+    const { options } = api.getFullpageData()
+    options.animateAnchor = animateAnchor
+    options.cards = cards
+    options.cinematic = cinematic
+    api.setScrollingSpeed(scrollingSpeed)
+  }, [animateAnchor, cards, cinematic, scrollingSpeed])
 
   const sectionsContent = [
     {
@@ -158,7 +170,10 @@ function PortfolioExperience({
       )}
 
       <MapacheFullPage
-        {...fullPageMotionOptions}
+        animateAnchor={animateAnchor}
+        cards={cards}
+        cinematic={cinematic}
+        scrollingSpeed={scrollingSpeed}
         pluginWrapper={pluginWrapper}
         licenseKey={FULLPAGE_JS_LICENSE_FOR_REACT_FULLPAGE_JS}
         cardsKey={FULLPAGE_ACTIVATION_KEYS.cards}
@@ -176,7 +191,7 @@ function PortfolioExperience({
         onLeave={handleLeave}
         afterLoad={handleAfterLoad}
         render={({ fullpageApi }) => {
-          fullPageApiReference.current = fullpageApi
+          fullPageApiReference.current = fullpageApi ?? null
           return (
             <ReactFullpage.Wrapper>
               {sectionsContent.map((section, index) => (

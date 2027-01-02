@@ -2,9 +2,8 @@ packages:
   - "."
 
 allowBuilds:
-  core-js: true
-  sharp: true
-  unrs-resolver: true
+  core-js: false
+  unrs-resolver: false
 
 minimumReleaseAge: 10080
 minimumReleaseAgeStrict: true

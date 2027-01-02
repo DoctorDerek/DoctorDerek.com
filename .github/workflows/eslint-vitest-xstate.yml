@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   quality:
-    uses: DoctorDerek/DoctorDerekCICD/.github/workflows/eslint-vitest-xstate.yml@451abd174a5fb67b534e424cb3ffc337705e4200
+    uses: DoctorDerek/DoctorDerekCICD/.github/workflows/eslint-vitest-xstate.yml@017f7359ff8f119d07111dab0d1fa18134e2fa62
     with:
       typecheck-command: pnpm exec next typegen && pnpm exec tsc --noEmit --incremental false
     secrets:

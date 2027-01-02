@@ -37,13 +37,14 @@ This repository contains the full-stack Next.js source code for my public portfo
 
 ## Local Development
 
-Use [fnm](https://github.com/Schniz/fnm) for Node version management and [pnpm](https://pnpm.io/) as the package manager. In PowerShell:
+Install [fnm](https://github.com/Schniz/fnm) and [standalone pnpm](https://pnpm.io/installation). In PowerShell, check that Node matches the major in [.node-version](.node-version) and pnpm matches the exact version in [package.json](package.json) before installing dependencies.
 
 ```powershell
 fnm env --use-on-cd | Out-String | Invoke-Expression
 fnm install
 fnm use
-corepack enable pnpm
+node --version
+pnpm --version
 pnpm install
 pnpm dev
 ```
@@ -52,9 +53,9 @@ pnpm dev
 
 DoctorDerek.com is the sole initial pilot for [MA’AM — Minimal-Attention Automated Maintenance](https://github.com/DoctorDerek/DoctorDerekCICD/blob/main/PACKAGE_UPDATER_SPEC.md). [renovate.json](renovate.json) references an immutable shared-policy revision and explicitly keeps `enabled: false`. Automatic maintenance remains paused; publishing this setup does not install an app or enable update PRs or auto-merge.
 
-Use the exact Node version in [.node-version](.node-version) and pnpm version in [package.json](package.json). [pnpm-workspace.yaml](pnpm-workspace.yaml) enforces seven-day release maturity, rejects unavailable publication timestamps, and checks frozen lockfiles as well as new resolution. Existing dependency overrides and approved install scripts remain in place. These installation rules apply while maintenance is paused.
+[pnpm-workspace.yaml](pnpm-workspace.yaml) requires seven days of release maturity and a publication timestamp, including for locked packages. Review new dependency build requests before allowing scripts to run.
 
-Activation requires separate approval and the [shared pilot setup and verification gates](https://github.com/DoctorDerek/DoctorDerekCICD/blob/main/USAGE.md#activation-evidence-gates). Vercel manages hosted Node minor/patch versions within the selected major; the local/CI pin does not control that rollout. No other repository is enrolled by this setup.
+Activation requires separate approval and the [shared pilot setup and verification gates](https://github.com/DoctorDerek/DoctorDerekCICD/blob/main/USAGE.md#activation-evidence-gates). Vercel manages minor and patch updates within the selected Node major. Check the build logs for the actual Node and pnpm versions. No other repository is enrolled by this setup.
 
 ## Verification
 
